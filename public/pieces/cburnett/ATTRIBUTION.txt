@@ -1,0 +1,7 @@
+Cburnett chess piece set
+
+Artwork by Colin M. L. Burnett (Cburnett), distributed under CC BY-SA 3.0.
+The unmodified SVGs are from the Lichess project:
+https://github.com/lichess-org/lila/tree/master/public/piece/cburnett
+
+License: https://creativecommons.org/licenses/by-sa/3.0/
