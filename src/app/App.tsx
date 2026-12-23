@@ -819,6 +819,7 @@ export default function App() {
               mode={engineGame.mode}
               playerColor={engineGame.playerColor}
               engineDepthLimit={engineGame.engineDepthLimit}
+              engineNodeLimit={engineGame.engineNodeLimit}
               moveCount={engineGame.moves.length}
               result={engineGame.result}
             />
@@ -1026,6 +1027,7 @@ export default function App() {
               gameMode={engineGame?.mode ?? null}
               engineClock={engineClock}
               gameDepthLimit={engineGame?.engineDepthLimit ?? null}
+              gameNodeLimit={engineGame?.engineNodeLimit ?? null}
               engineGameOptions={
                 engineGame?.engineStrengthOptions ?? EMPTY_UCI_OPTIONS
               }

@@ -15,7 +15,7 @@ import type {
   PromotionPiece,
   SetupPiece,
 } from "../logic/types";
-import { computeArrowGeometry, FILES, getSquareCenter } from "../logic/boardArrows";
+import { FILES } from "../logic/boardArrows";
 
 type Props = {
   game: Chess;
@@ -29,7 +29,6 @@ type Props = {
   clearAnnotationsOnLeftClick: boolean;
   arrows: BoardArrow[];
   highlights: BoardHighlight[];
-  annotationColors: Record<AnnotationColor, string>;
   onSetupSquareClick: (square: Square) => void;
   onAnnotate: (annotations: {
     arrows: BoardArrow[];
@@ -77,7 +76,6 @@ export default function useChessBoardInteraction({
   clearAnnotationsOnLeftClick,
   arrows,
   highlights,
-  annotationColors,
   onSetupSquareClick,
   onAnnotate,
   lastMoveKey,
@@ -100,7 +98,6 @@ export default function useChessBoardInteraction({
   const [dragPreview, setDragPreview] = useState<PieceDragPreview | null>(null);
   const [dragTargetSquare, setDragTargetSquare] = useState<Square | null>(null);
   const [invalidDropSquare, setInvalidDropSquare] = useState<Square | null>(null);
-  const [drawingPreviewVisible, setDrawingPreviewVisible] = useState(false);
   const invalidDropTimer = useRef<number | null>(null);
   const pointerFrom = useRef<Square | null>(null);
   const drawingStart = useRef<DrawingStart | null>(null);
@@ -112,10 +109,6 @@ export default function useChessBoardInteraction({
   const boardBounds = useRef<DOMRect | null>(null);
   const dragPreviewRef = useRef<HTMLDivElement>(null);
   const dragPreviewFrame = useRef<number | null>(null);
-  const annotationPreviewRef = useRef<SVGGElement>(null);
-  const annotationPreviewSquareRef = useRef<SVGRectElement>(null);
-  const annotationPreviewShaftRef = useRef<SVGPathElement>(null);
-  const annotationPreviewHeadRef = useRef<SVGPathElement>(null);
   const suppressClick = useRef(false);
   const draggedMove = useRef<string | null>(null);
 
@@ -135,13 +128,11 @@ export default function useChessBoardInteraction({
       window.clearTimeout(invalidDropTimer.current);
       invalidDropTimer.current = null;
     }
-    setDrawingPreviewVisible(false);
   }, [game]);
 
   useEffect(() => {
     function clearPointerState() {
       const hadDragPreview = isDragging.current;
-      const hadDrawingPreview = drawingStart.current !== null;
       pointerFrom.current = null;
       drawingStart.current = null;
       drawingPointerId.current = null;
@@ -151,7 +142,6 @@ export default function useChessBoardInteraction({
       isDragging.current = false;
       if (hadDragPreview) setDragPreview(null);
       setDragTargetSquare(null);
-      if (hadDrawingPreview) setDrawingPreviewVisible(false);
     }
 
     window.addEventListener("pointerup", clearPointerState);
@@ -364,7 +354,6 @@ export default function useChessBoardInteraction({
         color: annotationColor(event),
       };
       drawingPointerId.current = event.pointerId;
-      setDrawingPreviewVisible(true);
       pointerFrom.current = null;
       return;
     }
@@ -408,48 +397,6 @@ export default function useChessBoardInteraction({
     return `${file}${rank}` as Square;
   }, [flipped]);
 
-  const updateAnnotationPreview = useCallback((
-    clientX: number,
-    clientY: number,
-  ) => {
-    const drawing = drawingStart.current;
-    const group = annotationPreviewRef.current;
-    if (!drawing || !group) return;
-
-    const target = squareAtPointer(clientX, clientY);
-    if (!target) {
-      group.style.display = "none";
-      return;
-    }
-
-    group.style.display = "";
-    const color = annotationColors[drawing.color];
-    const squarePreview = annotationPreviewSquareRef.current;
-    const shaft = annotationPreviewShaftRef.current;
-    const head = annotationPreviewHeadRef.current;
-    if (!squarePreview || !shaft || !head) return;
-
-    if (target === drawing.square) {
-      const center = getSquareCenter(target, flipped);
-      squarePreview.setAttribute("x", String(center.x - 50));
-      squarePreview.setAttribute("y", String(center.y - 50));
-      squarePreview.setAttribute("fill", color);
-      squarePreview.style.display = "";
-      shaft.style.display = "none";
-      head.style.display = "none";
-      return;
-    }
-
-    const geometry = computeArrowGeometry(drawing.square, target, flipped);
-    squarePreview.style.display = "none";
-    shaft.setAttribute("d", geometry.shaftPath);
-    shaft.setAttribute("stroke", color);
-    shaft.style.display = "";
-    head.setAttribute("d", geometry.headPath);
-    head.setAttribute("fill", color);
-    head.style.display = "";
-  }, [annotationColors, flipped, squareAtPointer]);
-
   const handlePointerMove = useCallback((
     event: ReactPointerEvent<HTMLDivElement>,
   ) => {
@@ -457,7 +404,6 @@ export default function useChessBoardInteraction({
       drawingStart.current &&
       event.pointerId === drawingPointerId.current
     ) {
-      updateAnnotationPreview(event.clientX, event.clientY);
       return;
     }
 
@@ -478,7 +424,7 @@ export default function useChessBoardInteraction({
     setDragTargetSquare((previous) =>
       previous === targetSquare ? previous : targetSquare,
     );
-  }, [positionDragPreview, squareAtPointer, updateAnnotationPreview]);
+  }, [positionDragPreview, squareAtPointer]);
 
   const handlePointerUp = useCallback((
     event: ReactPointerEvent<HTMLButtonElement>,
@@ -519,7 +465,6 @@ export default function useChessBoardInteraction({
     if (drawing) {
       drawingStart.current = null;
       drawingPointerId.current = null;
-      setDrawingPreviewVisible(false);
       if (drawing.square === square) {
         const existing = highlights.find((highlight) => highlight.square === square);
         onAnnotate({
@@ -585,7 +530,6 @@ export default function useChessBoardInteraction({
     boardBounds.current = null;
     setDragPreview(null);
     setDragTargetSquare(null);
-    setDrawingPreviewVisible(false);
   }, []);
 
   useEffect(() => {
@@ -604,14 +548,9 @@ export default function useChessBoardInteraction({
     dragPreview,
     dragTargetSquare,
     invalidDropSquare,
-    drawingPreviewVisible,
     legalTargets,
     boardRef,
     dragPreviewRef,
-    annotationPreviewRef,
-    annotationPreviewSquareRef,
-    annotationPreviewShaftRef,
-    annotationPreviewHeadRef,
     handlePointerMove,
     handlePointerDown,
     handlePointerUp,

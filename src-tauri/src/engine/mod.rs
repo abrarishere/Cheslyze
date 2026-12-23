@@ -473,14 +473,17 @@ fn engine_search_command(
     max_depth: Option<u8>,
 ) -> String {
     if let Some(clock) = clock {
-        let command = format!(
+        let mut command = format!(
             "go wtime {} btime {} winc {} binc {}",
             clock.white_time_ms, clock.black_time_ms, clock.increment_ms, clock.increment_ms
         );
-        match max_depth {
-            Some(max_depth) => format!("{command} depth {max_depth}"),
-            None => command,
+        if let Some(max_depth) = max_depth {
+            command.push_str(&format!(" depth {max_depth}"));
         }
+        if let Some(node_limit) = node_limit {
+            command.push_str(&format!(" nodes {node_limit}"));
+        }
+        command
     } else if infinite && max_depth.is_none() {
         "go infinite".to_owned()
     } else if let Some(node_limit) = node_limit {

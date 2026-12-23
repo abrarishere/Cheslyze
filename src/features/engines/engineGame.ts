@@ -15,6 +15,7 @@ export type EngineGame = {
   whiteName: string | null;
   blackName: string | null;
   engineDepthLimit: number | null;
+  engineNodeLimit: number | null;
   engineStrengthOptions: EngineGameStrength["uciOptions"];
   suppressLastMoveAnimation: boolean;
   initialMilliseconds: number | null;

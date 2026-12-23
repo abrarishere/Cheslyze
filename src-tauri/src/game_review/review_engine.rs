@@ -21,7 +21,7 @@ const SEARCH_TIMEOUT: Duration = Duration::from_secs(60);
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 // Ignore small depth-to-depth score noise, but don't treat a half-pawn swing as stable.
 const STABLE_SCORE_CP_DELTA: i32 = 50;
-// Keep win chance consistent with review classification; mate outcomes remain categorical.
+// Keep centipawn win chance consistent with review classification; mate outcomes remain categorical.
 const WIN_CHANCE_SLOPE: f64 = 0.00368208;
 // Per-move accuracy is clamp(103.1668 * exp(-0.04354 * loss) - 2.1669, 0, 100).
 const ACCURACY_CURVE_SCALE: f64 = 103.1668;
@@ -101,11 +101,6 @@ impl ReviewScore {
 }
 
 pub(super) fn win_percentage_loss(before: ReviewScore, after: ReviewScore) -> f64 {
-    if matches!(before, ReviewScore::Mate(value) if value > 0)
-        && !matches!(after, ReviewScore::Mate(value) if value > 0)
-    {
-        return 100.0;
-    }
     (before.win_percentage() - after.win_percentage()).max(0.0)
 }
 

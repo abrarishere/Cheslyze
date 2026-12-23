@@ -5,7 +5,10 @@ import {
   getEngineLineArrows,
   type EngineArrowSquares,
 } from "../logic/engineArrow";
-import { computeArrowGeometry } from "../logic/boardArrows";
+import {
+  ARROW_SHAFT_WIDTH,
+  computeArrowGeometry,
+} from "../logic/boardArrows";
 import { useLiveEngineSnapshot } from "../../engines/liveEngineStore";
 
 const ENGINE_ARROW_COLORS = [
@@ -108,12 +111,12 @@ function EngineBoardOverlay({
           ENGINE_ARROW_COLORS[multiPv - 1] ??
           ENGINE_ARROW_COLORS[4];
         return (
-          <g key={`engine-arrow-${index}`} opacity="0.76">
+          <g key={`engine-arrow-${index}`} opacity="0.60">
             <path
               d={geometry.shaftPath}
               fill="none"
               stroke="#171812"
-              strokeWidth="15"
+              strokeWidth={ARROW_SHAFT_WIDTH + 4}
               strokeLinecap="round"
               strokeLinejoin="round"
               opacity="0.25"
@@ -122,7 +125,7 @@ function EngineBoardOverlay({
               d={geometry.shaftPath}
               fill="none"
               stroke={color}
-              strokeWidth="11"
+              strokeWidth={ARROW_SHAFT_WIDTH}
               strokeLinecap="round"
               strokeLinejoin="round"
               opacity={arrow.ply && arrow.ply > 0 ? 0.55 : 1}

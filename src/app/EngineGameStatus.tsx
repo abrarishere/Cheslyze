@@ -4,6 +4,7 @@ type Props = {
   mode: GameMode;
   playerColor: "w" | "b";
   engineDepthLimit: number | null;
+  engineNodeLimit: number | null;
   moveCount: number;
   result: string | null;
 };
@@ -12,6 +13,7 @@ export default function EngineGameStatus({
   mode,
   playerColor,
   engineDepthLimit,
+  engineNodeLimit,
   moveCount,
   result,
 }: Props) {
@@ -23,9 +25,11 @@ export default function EngineGameStatus({
         : `Playing as ${playerColor === "w" ? "White" : "Black"}`;
   const strengthDescription =
     mode === "engine"
-      ? engineDepthLimit === null
-        ? "Full engine"
-        : `Depth cap ${engineDepthLimit}`
+      ? engineNodeLimit !== null
+        ? `Node cap ${engineNodeLimit.toLocaleString()}`
+        : engineDepthLimit === null
+          ? "Full engine"
+          : `Depth cap ${engineDepthLimit}`
       : null;
   const resultDescription = result
     ? ` · ${result === "1-0" ? "White wins" : result === "0-1" ? "Black wins" : "Draw"}`

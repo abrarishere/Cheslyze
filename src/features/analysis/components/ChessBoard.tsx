@@ -14,7 +14,11 @@ import type {
   PromotionPiece,
   SetupPositionDraft,
 } from "../logic/types";
-import { computeArrowGeometry, FILES } from "../logic/boardArrows";
+import {
+  ARROW_SHAFT_WIDTH,
+  computeArrowGeometry,
+  FILES,
+} from "../logic/boardArrows";
 import type { EngineArrowSquares } from "../logic/engineArrow";
 import EngineBoardOverlay from "./EngineBoardOverlay";
 import BoardSquare from "./BoardSquare";
@@ -161,14 +165,9 @@ export default function ChessBoard({
     dragPreview,
     dragTargetSquare,
     invalidDropSquare,
-    drawingPreviewVisible,
     legalTargets,
     boardRef,
     dragPreviewRef,
-    annotationPreviewRef,
-    annotationPreviewSquareRef,
-    annotationPreviewShaftRef,
-    annotationPreviewHeadRef,
     handlePointerMove,
     handlePointerDown,
     handlePointerUp,
@@ -188,7 +187,6 @@ export default function ChessBoard({
     clearAnnotationsOnLeftClick,
     arrows,
     highlights,
-    annotationColors,
     onSetupSquareClick,
     onAnnotate,
     lastMoveKey,
@@ -414,41 +412,12 @@ export default function ChessBoard({
         {!setupDraft &&
           (arrows.length > 0 ||
             (showEngineArrow && engineArrowsEnabled) ||
-              premoveArrowGeometry ||
-            drawingPreviewVisible) && (
+            premoveArrowGeometry) && (
           <svg
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-30 size-full"
             viewBox="0 0 800 800"
           >
-            {drawingPreviewVisible && (
-              <g
-                ref={annotationPreviewRef}
-                opacity="0.45"
-                style={{ display: "none" }}
-              >
-                <rect
-                  ref={annotationPreviewSquareRef}
-                  width="100"
-                  height="100"
-                  fill="transparent"
-                  style={{ display: "none" }}
-                />
-                <path
-                  ref={annotationPreviewShaftRef}
-                  fill="none"
-                  strokeWidth="11"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ display: "none" }}
-                />
-                <path
-                  ref={annotationPreviewHeadRef}
-                  style={{ display: "none" }}
-                />
-              </g>
-            )}
-
             {/* User annotation arrows */}
             {userArrowGeometry.map((arrow) => {
               const { geometry: geo, index } = arrow;
@@ -457,13 +426,13 @@ export default function ChessBoard({
               return (
                 <g
                   key={`arrow-${arrow.from}-${arrow.to}-${index}`}
-                  opacity="0.8"
+                  opacity="0.66"
                 >
                   <path
                     d={geo.shaftPath}
                     fill="none"
                     stroke={color}
-                    strokeWidth="11"
+                    strokeWidth={ARROW_SHAFT_WIDTH}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -483,12 +452,12 @@ export default function ChessBoard({
             />
 
             {premoveArrowGeometry?.shaftPath && (
-              <g opacity="0.85">
+              <g opacity="0.70">
                 <path
                   d={premoveArrowGeometry.shaftPath}
                   fill="none"
                   stroke="#171812"
-                  strokeWidth="16"
+                  strokeWidth={ARROW_SHAFT_WIDTH + 5}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   opacity="0.35"
@@ -497,7 +466,7 @@ export default function ChessBoard({
                   d={premoveArrowGeometry.shaftPath}
                   fill="none"
                   stroke="#facc15"
-                  strokeWidth="11"
+                  strokeWidth={ARROW_SHAFT_WIDTH}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeDasharray="16 10"

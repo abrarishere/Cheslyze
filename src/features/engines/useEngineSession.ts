@@ -59,6 +59,7 @@ type Props = {
   gameMode: "human" | "engine" | "engineEngine" | null;
   engineClock: EngineSearchClock | null;
   gameDepthLimit: number | null;
+  gameNodeLimit: number | null;
   gameUciOptions: UciOptionValue[];
   onEnginePlayMove?: (uciMove: string) => void;
 };
@@ -79,6 +80,7 @@ export function useEngineSession({
   gameMode,
   engineClock,
   gameDepthLimit,
+  gameNodeLimit,
   gameUciOptions,
   onEnginePlayMove,
 }: Props) {
@@ -446,11 +448,14 @@ export function useEngineSession({
       engineIsPlayingThisTurn && gameMode !== null ? requestId : null;
     enginePlaySearchFen.current =
       enginePlaySearchId.current === null ? null : fen;
-    const activeGameDepthLimit =
-      gameMode === "engine" && engineIsPlayingThisTurn
-        ? gameDepthLimit ?? (engineClockRef.current ? null : 12)
-        : gameMode === "engine"
-          ? 1
+    const isPlayerVsEngineTurn =
+      gameMode === "engine" && engineIsPlayingThisTurn;
+    const activeGameDepthLimit = isPlayerVsEngineTurn
+      ? gameNodeLimit !== null
+        ? null
+        : gameDepthLimit ?? (engineClockRef.current ? null : 12)
+      : gameMode === "engine"
+        ? 1
         : null;
     const clock =
       engineIsPlayingThisTurn ? engineClockRef.current : null;
@@ -476,7 +481,11 @@ export function useEngineSession({
         maxDepth: activeGameDepthLimit,
         multiPv,
         timeLimitMs: useAnalysisLimit ? timeLimitMs || null : null,
-        nodeLimit: useAnalysisLimit ? nodeLimit : null,
+        nodeLimit: isPlayerVsEngineTurn
+          ? gameNodeLimit
+          : useAnalysisLimit
+            ? nodeLimit
+            : null,
         infinite: useAnalysisLimit && infinite,
         clock,
         searchId: requestId,
@@ -517,6 +526,7 @@ export function useEngineSession({
     fen,
     gameMode,
     gameDepthLimit,
+    gameNodeLimit,
     gameUciOptions,
     engineName,
     infinite,

@@ -1,6 +1,7 @@
 import type { Square } from "chess.js";
 
 export const FILES = "abcdefgh";
+export const ARROW_SHAFT_WIDTH = 19;
 
 export type ArrowRenderData = {
   isKnight: boolean;
@@ -39,8 +40,8 @@ export function computeArrowGeometry(
   const p2 = getSquareCenter(to, flipped);
   const knight = isKnightMove(from, to);
 
-  const headLength = 34;
-  const headHalfWidth = 20;
+  const headLength = 36;
+  const headHalfWidth = 22;
   const headBackInset = 3;
 
   if (knight) {

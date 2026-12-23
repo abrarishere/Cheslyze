@@ -12,6 +12,8 @@ type Props = {
   comparisonConnected: boolean;
   primaryEngineName: string;
   comparisonEngineName: string | null;
+  defaultSearchMode: "depth" | "nodes";
+  defaultNodeLimit: number;
   strengthOptions: Array<{ spec: UciOptionSpec; value: string }>;
   primaryIsWhite: boolean;
   onPrimaryIsWhiteChange: (primaryIsWhite: boolean) => void;
@@ -23,6 +25,7 @@ type Props = {
     playerColor: "w" | "b",
     timeControl: TimeControl,
     engineDepthLimit: number | null,
+    engineNodeLimit: number | null,
     strengthOptions: UciOptionValue[],
     whiteName?: string,
     blackName?: string,
@@ -34,6 +37,8 @@ export default function EngineGameControls({
   comparisonConnected,
   primaryEngineName,
   comparisonEngineName,
+  defaultSearchMode,
+  defaultNodeLimit,
   strengthOptions,
   primaryIsWhite,
   onPrimaryIsWhiteChange,
@@ -45,7 +50,10 @@ export default function EngineGameControls({
   const [selectedGameMode, setSelectedGameMode] = useState<GameMode>("engine");
   const [gameSide, setGameSide] = useState<"w" | "b">("w");
   const [clockPreset, setClockPreset] = useState("custom");
+  const [engineLimitMode, setEngineLimitMode] =
+    useState<"depth" | "nodes">(defaultSearchMode);
   const [engineDepthLimit, setEngineDepthLimit] = useState(12);
+  const [engineNodeLimit, setEngineNodeLimit] = useState(defaultNodeLimit);
   const [gameStrengthOptions, setGameStrengthOptions] = useState<
     Record<string, string>
   >(() =>
@@ -69,6 +77,14 @@ export default function EngineGameControls({
     );
   }, [strengthOptions]);
 
+  useEffect(() => {
+    setEngineNodeLimit(defaultNodeLimit);
+  }, [defaultNodeLimit]);
+
+  useEffect(() => {
+    setEngineLimitMode(defaultSearchMode);
+  }, [defaultSearchMode]);
+
   function startGame() {
     if (!onStartGame) return;
     const timeControl =
@@ -88,7 +104,12 @@ export default function EngineGameControls({
         selectedGameMode,
         gameSide,
         timeControl,
-        selectedGameMode === "engine" ? engineDepthLimit : null,
+        selectedGameMode === "engine" && engineLimitMode === "depth"
+          ? engineDepthLimit
+          : null,
+        selectedGameMode === "engine" && engineLimitMode === "nodes"
+          ? engineNodeLimit
+          : null,
         selectedGameMode === "engine" ? selectedStrengthOptions : [],
         selectedGameMode === "engineEngine"
           ? primaryIsWhite
@@ -169,17 +190,47 @@ export default function EngineGameControls({
       {selectedGameMode === "engine" && (
         <div className="space-y-1.5">
           <label className="block text-[9px] text-[var(--text-secondary)]">
-            Engine depth (1–64)
-            <NumberInput
-              label="Engine game depth"
-              value={engineDepthLimit}
-              min={1}
-              max={64}
+            Engine search limit
+            <select
+              aria-label="Engine game search limit"
+              value={engineLimitMode}
               disabled={gameActive}
-              onChange={setEngineDepthLimit}
+              onChange={(event) =>
+                setEngineLimitMode(event.target.value as "depth" | "nodes")
+              }
               className="mt-1 h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2 text-[10px] text-[var(--text-main)]"
-            />
+            >
+              <option value="depth">Depth</option>
+              <option value="nodes">Nodes</option>
+            </select>
           </label>
+          {engineLimitMode === "depth" ? (
+            <label className="block text-[9px] text-[var(--text-secondary)]">
+              Engine depth (1–64)
+              <NumberInput
+                label="Engine game depth"
+                value={engineDepthLimit}
+                min={1}
+                max={64}
+                disabled={gameActive}
+                onChange={setEngineDepthLimit}
+                className="mt-1 h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2 text-[10px] text-[var(--text-main)]"
+              />
+            </label>
+          ) : (
+            <label className="block text-[9px] text-[var(--text-secondary)]">
+              Nodes per move
+              <NumberInput
+                label="Engine game node limit"
+                value={engineNodeLimit}
+                min={1}
+                max={Number.MAX_SAFE_INTEGER}
+                disabled={gameActive}
+                onChange={setEngineNodeLimit}
+                className="mt-1 h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2 text-[10px] text-[var(--text-main)]"
+              />
+            </label>
+          )}
           {strengthOptions.length > 0 && (
             <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-2">
               <p className="text-[9px] font-medium text-[var(--text-secondary)]">

@@ -100,6 +100,7 @@ type Props = {
   gameMode: GameMode | null;
   engineClock: EngineSearchClock | null;
   gameDepthLimit: number | null;
+  gameNodeLimit: number | null;
   engineGameOptions: UciOptionValue[];
   gameActive: boolean;
   onStartGame: (
@@ -107,6 +108,7 @@ type Props = {
     playerColor: "w" | "b",
     timeControl: TimeControl,
     engineDepthLimit: number | null,
+    engineNodeLimit: number | null,
     strengthOptions: UciOptionValue[],
   ) => void;
   onEndGame: () => void;
@@ -209,6 +211,7 @@ export default function WorkspaceToolsPanel({
   gameMode,
   engineClock,
   gameDepthLimit,
+  gameNodeLimit,
   engineGameOptions,
   gameActive,
   onStartGame,
@@ -504,6 +507,7 @@ export default function WorkspaceToolsPanel({
                     gameMode={gameMode}
                     engineClock={engineClock}
                     gameDepthLimit={gameDepthLimit}
+                    gameNodeLimit={gameNodeLimit}
                     engineGameOptions={engineGameOptions}
                     gameActive={gameActive}
                     onStartGame={onStartGame}

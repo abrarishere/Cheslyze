@@ -68,6 +68,7 @@ export default function EnginePanel({
   gameMode = null,
   engineClock = null,
   gameDepthLimit = null,
+  gameNodeLimit = null,
   engineGameOptions = EMPTY_UCI_OPTIONS,
   onEnginePlayMove,
   onStartGame,
@@ -98,6 +99,7 @@ export default function EnginePanel({
   gameMode?: GameMode | null;
   engineClock?: EngineSearchClock | null;
   gameDepthLimit?: number | null;
+  gameNodeLimit?: number | null;
   engineGameOptions?: UciOptionValue[];
   onEnginePlayMove?: (uciMove: string) => void;
   onStartGame?: (
@@ -105,6 +107,7 @@ export default function EnginePanel({
     playerColor: "w" | "b",
     timeControl: TimeControl,
     engineDepthLimit: number | null,
+    engineNodeLimit: number | null,
     strengthOptions: UciOptionValue[],
     whiteName?: string,
     blackName?: string,
@@ -186,6 +189,7 @@ export default function EnginePanel({
     gameMode,
     engineClock,
     gameDepthLimit,
+    gameNodeLimit,
     gameUciOptions: engineGameOptions,
     onEnginePlayMove,
   });
@@ -211,6 +215,7 @@ export default function EnginePanel({
     gameMode,
     engineClock,
     gameDepthLimit,
+    gameNodeLimit,
     gameUciOptions: EMPTY_UCI_OPTIONS,
     onEnginePlayMove,
   });
@@ -435,6 +440,17 @@ export default function EnginePanel({
         comparisonConnected={comparisonIsConnected}
         primaryEngineName={selectedProfile?.name ?? "Engine 1"}
         comparisonEngineName={comparisonProfile?.name ?? null}
+        defaultSearchMode={
+          selectedProfile?.analysisPreferences.searchMode === "nodes" ||
+            (!selectedProfile && searchMode === "nodes")
+            ? "nodes"
+            : "depth"
+        }
+        defaultNodeLimit={
+          selectedProfile?.analysisPreferences.searchMode === "nodes"
+            ? selectedProfile.analysisPreferences.nodeLimit
+            : nodeLimit
+        }
         strengthOptions={gameStrengthOptions}
         primaryIsWhite={primaryIsWhite}
         onPrimaryIsWhiteChange={setPrimaryIsWhite}
@@ -807,6 +823,7 @@ function AdditionalEngineSession({
     gameMode: null,
     engineClock: null,
     gameDepthLimit: null,
+    gameNodeLimit: null,
     gameUciOptions: EMPTY_UCI_OPTIONS,
   });
 
