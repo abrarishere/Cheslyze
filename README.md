@@ -4,10 +4,6 @@ A lightweight, customizable chess-analysis desktop application.
 
 Inspired in part by [En Croissant](https://github.com/franciscobsalgueiro/en-croissant).
 
-<p align="center">
-  <img src="public/compressed.png" width="96" alt="Cheslyze logo">
-</p>
-
 ## Screenshots
 
 <table>
